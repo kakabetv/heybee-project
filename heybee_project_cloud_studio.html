@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEYBEE PROJECT Cloud Studio — Multi-Client Wedding Proofing & Hard Disk Sync</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#09090b',
+                            900: '#121215',
+                            800: '#1b1b20',
+                            700: '#27272e',
+                            gold: '#d4af37',
+                            goldHover: '#e5c158',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(18, 18, 21, 0.35);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.38);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.68);
+        }
+        .photo-card-img {
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .photo-card:hover .photo-card-img {
+            transform: scale(1.04);
+        }
+        @keyframes pulseHeart {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.32); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: pulseHeart 0.28s ease-out;
+        }
+        .zoomed-img {
+            transform: scale(1.85);
+            cursor: zoom-out;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-studio-950 dark:text-stone-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[140] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 0: PORTAL LOGIN MULTI-FOLDER KLIEN & FOTOGRAFER                  -->
+    <!-- ===================================================================== -->
+    <section id="portalView" class="flex-1 flex flex-col justify-between min-h-screen relative overflow-hidden">
+        <!-- Ambient Background Glow -->
+        <div class="pointer-events-none absolute -top-40 -left-40 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-amber-600/10 blur-3xl"></div>
+
+        <!-- Portal Top Bar -->
+        <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-600 to-amber-700 flex items-center justify-center text-white shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-camera-retro text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-serif text-xl font-bold tracking-tight text-stone-900 dark:text-white">HEYBEE PROJECT</span>
+                    <span class="block text-[10px] uppercase tracking-[0.2em] text-amber-600 dark:text-studio-gold font-semibold">Cloud Studio & Disk Sync</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Cloud Status Pill -->
+                <button onclick="openCloudSettingsModal()" id="portalCloudStatusBtn" class="px-3 py-2 rounded-xl bg-white dark:bg-studio-900 border border-stone-200 dark:border-stone-800 text-xs font-semibold flex items-center gap-2 shadow-sm hover:border-amber-500/50 transition-all">
+                    <span id="portalCloudDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="portalCloudLabel" class="text-stone-700 dark:text-stone-300">Mode Lokal / Demo</span>
+                    <i class="fa-solid fa-cloud text-amber-500"></i>
+                </button>
+
+                <button onclick="toggleTheme()" title="Ubah Tema Gelap/Terang" class="w-10 h-10 rounded-xl flex items-center justify-center bg-white dark:bg-studio-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:border-amber-500/50 transition-colors shadow-sm">
+                    <i class="theme-icon fa-solid fa-sun text-amber-400"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Center Login Section -->
+        <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center z-10">
+            
+            <!-- Left Studio Intro (6 cols) -->
+            <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-studio-gold text-xs font-semibold">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Sinkronisasi Lintas Perangkat (Firebase Firestore + Lokal)</span>
+                </div>
+                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-stone-900 dark:text-white leading-[1.15]">
+                    Sortir Foto Pernikahan <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-600 italic">Cepat & Tersimpan Aman.</span>
+                </h1>
+                <p class="text-sm sm:text-base text-stone-600 dark:text-stone-400 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                    Klien cukup login memakai <strong class="text-stone-800 dark:text-stone-200">Nama Folder</strong> dan <strong class="text-stone-800 dark:text-stone-200">PIN</strong> untuk memilih foto dari HP atau laptop. Hasil pilihan langsung tersinkron ke cloud & siap ditarik ke folder <code class="text-amber-600 dark:text-studio-gold font-mono">01_TERPILIH_EDIT</code> di hardisk fotografer.
+                </p>
+
+                <!-- Quick Demo Buttons -->
+                <div class="pt-2 space-y-2.5">
+                    <p class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Akses Cepat Uji Coba:</p>
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                        <button onclick="quickDemoClientLogin('Rizky-Dinda-2026')" class="px-4 py-2.5 rounded-xl bg-white dark:bg-studio-900 hover:border-amber-500 border border-stone-200 dark:border-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-200 shadow-sm transition-all flex items-center gap-2 group">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Demo Klien: Rizky & Dinda</span>
+                            <i class="fa-solid fa-arrow-right text-amber-500 group-hover:translate-x-0.5 transition-transform"></i>
+                        </button>
+                        <button onclick="quickDemoAdminLogin()" class="px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-studio-800 hover:bg-stone-800 dark:hover:bg-studio-700 border border-stone-700 text-xs font-semibold text-amber-400 shadow-sm transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Dashboard Fotografer</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Login Box (6 cols) -->
+            <div class="lg:col-span-6">
+                <div class="bg-white dark:bg-studio-900 rounded-3xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 shadow-2xl space-y-6">
+                    
+                    <!-- Tabs -->
+                    <div class="grid grid-cols-2 p-1.5 rounded-2xl bg-stone-100 dark:bg-studio-800 border border-stone-200 dark:border-stone-700/80">
+                        <button onclick="switchLoginTab('client')" id="tabLoginClient" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-studio-700 text-stone-900 dark:text-white shadow">
+                            <i class="fa-regular fa-heart text-rose-500 mr-1.5"></i>Login Klien
+                        </button>
+                        <button onclick="switchLoginTab('admin')" id="tabLoginAdmin" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white">
+                            <i class="fa-solid fa-camera text-amber-500 mr-1.5"></i>Login Fotografer
+                        </button>
+                    </div>
+
+                    <!-- CLIENT LOGIN FORM -->
+                    <form id="clientLoginForm" onsubmit="handleClientLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5">
+                                Nama Folder Klien
+                            </label>
+                            <div class="relative">
+                                <i class="fa-regular fa-folder-open absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500"></i>
+                                <input type="text" id="loginFolderSlug" required placeholder="Contoh: Rizky-Dinda-2026" autocomplete="off" class="w-full pl-10 pr-4 py-3 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm font-medium focus:outline-none focus:border-amber-500">
+                            </div>
+                            <p class="text-[11px] text-stone-400 mt-1">
+                                Contoh folder aktif: <code class="text-amber-500 cursor-pointer hover:underline" onclick="fillLoginInput('Rizky-Dinda-2026','1234')">Rizky-Dinda-2026</code> • <code class="text-amber-500 cursor-pointer hover:underline" onclick="fillLoginInput('Bima-Sari-Akad','2026')">Bima-Sari-Akad</code>
+                            </p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5">
+                                PIN Akses Folder
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"></i>
+                                <input type="password" id="loginFolderPin" placeholder="Masukkan PIN (misal: 1234)" class="w-full pl-10 pr-4 py-3 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm font-medium focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <button type="submit" id="clientLoginSubmitBtn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-stone-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2">
+                            <span>Masuk ke Galeri Folder</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- ADMIN LOGIN FORM -->
+                    <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
+                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+                            <i class="fa-solid fa-shield-halved mr-1"></i>
+                            Kelola folder klien, kuota foto, template pesan WhatsApp, koneksi Firebase Cloud, dan sinkronisasi hardisk lokal.
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5">
+                                PIN Master Fotografer
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500"></i>
+                                <input type="password" id="adminMasterPin" value="admin123" placeholder="Default: admin123" class="w-full pl-10 pr-4 py-3 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm font-medium focus:outline-none focus:border-amber-500">
+                            </div>
+                            <p class="text-[11px] text-stone-400 mt-1">PIN Default Studio: <code class="text-amber-500 font-mono">admin123</code></p>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-bold text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-lg">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Buka Dashboard Fotografer</span>
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-stone-400">
+            HEYBEE PROJECT Cloud Studio • Wedding Proofing & Hard Disk Sync
+        </footer>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: CLIENT PROOFING GALLERY VIEW                                  -->
+    <!-- ===================================================================== -->
+    <section id="clientWorkspace" class="hidden flex-1 flex flex-col">
+        <!-- Sticky Client Header -->
+        <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 dark:bg-studio-900/90 border-b border-stone-200 dark:border-stone-800/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-stone-950 shadow">
+                        <i class="fa-solid fa-folder-open text-base"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 id="clientHeaderCouple" class="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-white leading-tight">
+                                Rizky & Dinda Wedding
+                            </h1>
+                            <span id="clientHeaderFolderBadge" class="px-2.5 py-0.5 text-[11px] font-mono font-semibold rounded-full bg-amber-500/15 text-amber-600 dark:text-studio-gold border border-amber-500/30">
+                                Folder: Rizky-Dinda-2026
+                            </span>
+                            <span id="clientSyncIndicator" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-stone-200 dark:bg-studio-800 text-stone-600 dark:text-stone-300">
+                                <i class="fa-solid fa-hard-drive mr-1"></i>Lokal
+                            </span>
+                        </div>
+                        <p id="clientHeaderMeta" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                            14 Desember 2026 • Total 10 Foto
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quota & Controls -->
+                <div class="flex items-center gap-2 sm:gap-2.5 ml-auto sm:ml-0">
+                    <div id="clientQuotaBox" class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-studio-800 border border-stone-200 dark:border-stone-700/80">
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400">Terpilih</div>
+                            <div class="text-sm font-bold tabular-nums">
+                                <span id="clientSelectedCount" class="text-amber-600 dark:text-studio-gold">0</span>
+                                <span class="text-stone-400">/</span>
+                                <span id="clientMaxQuota">100</span>
+                                <span class="text-xs font-normal text-stone-500 hidden sm:inline">Foto</span>
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center">
+                            <i class="fa-solid fa-heart text-xs"></i>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleTheme()" title="Ubah Tema" class="w-9 h-9 rounded-xl flex items-center justify-center bg-stone-100 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300">
+                        <i class="theme-icon fa-solid fa-sun text-amber-400"></i>
+                    </button>
+
+                    <button onclick="logoutToPortal()" class="px-3 py-2 rounded-xl bg-stone-200/80 dark:bg-studio-800 hover:bg-rose-500/15 hover:text-rose-500 text-xs font-semibold text-stone-700 dark:text-stone-300 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Client Main Gallery -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            
+            <!-- Guide & Finalize CTA -->
+            <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-stone-900 via-studio-800 to-stone-900 text-white border border-stone-700/70 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 text-studio-gold text-xs font-bold uppercase tracking-widest">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Panduan Sortir Foto
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                        Klik <span class="text-rose-400 font-semibold"><i class="fa-solid fa-heart"></i></span> untuk memilih foto edit. Klik foto untuk layar penuh, gunakan <kbd class="px-1.5 py-0.5 text-xs bg-stone-700 rounded border border-stone-600">←</kbd> <kbd class="px-1.5 py-0.5 text-xs bg-stone-700 rounded border border-stone-600">→</kbd> & <kbd class="px-1.5 py-0.5 text-xs bg-stone-700 rounded border border-stone-600">Spasi</kbd>, lalu klik <strong>Kirim / Finalisasi Pilihan</strong> bila sudah selesai.
+                    </p>
+                </div>
+                <button onclick="openClientSubmitModal()" class="w-full md:w-auto shrink-0 px-5 py-3 rounded-xl bg-studio-gold hover:bg-studio-goldHover text-stone-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Kirim / Finalisasi Pilihan</span>
+                </button>
+            </div>
+
+            <!-- Filters & Search -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-studio-900 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="setClientFilter('all')" id="cFilter-all" class="c-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-stone-900 text-white dark:bg-studio-gold dark:text-stone-950">
+                        Semua (<span id="cCountAll">0</span>)
+                    </button>
+                    <button onclick="setClientFilter('selected')" id="cFilter-selected" class="c-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-studio-800">
+                        <i class="fa-solid fa-heart text-rose-500 mr-1"></i>Terpilih (<span id="cCountSelected">0</span>)
+                    </button>
+                    <button onclick="setClientFilter('unselected')" id="cFilter-unselected" class="c-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-studio-800">
+                        Belum Dipilih (<span id="cCountUnselected">0</span>)
+                    </button>
+                    <button onclick="setClientFilter('notes')" id="cFilter-notes" class="c-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-studio-800">
+                        <i class="fa-regular fa-comment-dots text-amber-500 mr-1"></i>Ada Catatan (<span id="cCountNotes">0</span>)
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                        <input type="text" id="clientSearchInput" oninput="handleClientSearch(this.value)" placeholder="Cari nama file (misal: DSC041)..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-stone-100 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <button onclick="toggleClientGridCols()" title="Ubah Kolom Galeri" class="p-2.5 rounded-xl bg-stone-100 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:text-amber-500">
+                        <i id="clientGridIcon" class="fa-solid fa-table-cells"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Photo Grid -->
+            <div id="clientGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3.5 sm:gap-5"></div>
+
+            <!-- Empty State -->
+            <div id="clientEmptyState" class="hidden py-16 text-center rounded-2xl bg-white dark:bg-studio-900 border border-dashed border-stone-300 dark:border-stone-800">
+                <i class="fa-regular fa-images text-3xl text-stone-400 mb-3"></i>
+                <h3 class="text-base font-semibold">Tidak ada foto yang cocok</h3>
+                <p class="text-xs text-stone-500 mt-1">Coba ganti filter atau kata kunci nama file.</p>
+                <button onclick="resetClientFilters()" class="mt-4 px-4 py-2 rounded-xl bg-stone-900 dark:bg-studio-800 text-white text-xs font-semibold">Reset Filter</button>
+            </div>
+        </main>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: PHOTOGRAPHER ADMIN DASHBOARD & HARD DISK SYNC ENGINE         -->
+    <!-- ===================================================================== -->
+    <section id="adminWorkspace" class="hidden flex-1 flex flex-col">
+        <!-- Sticky Admin Header -->
+        <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 dark:bg-studio-900/90 border-b border-stone-200 dark:border-stone-800/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-600 to-amber-700 flex items-center justify-center text-white shadow">
+                        <i class="fa-solid fa-sliders text-base"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-white">
+                                HEYBEE PROJECT Studio Manager
+                            </h1>
+                            <button onclick="openCloudSettingsModal()" id="adminCloudBadgeBtn" class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full border transition-all flex items-center gap-1.5">
+                                <span id="adminCloudDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                <span id="adminCloudLabel">Lokal / Demo</span>
+                                <i class="fa-solid fa-gear text-[10px]"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Manajemen Folder Klien, Kuota, WhatsApp Invite & Sinkronisasi Hardisk</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="syncAllFromCloudNow()" title="Muat Ulang Data dari Cloud" class="px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-studio-800 hover:bg-stone-200 dark:hover:bg-studio-700 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5">
+                        <i id="adminRefreshIcon" class="fa-solid fa-rotate"></i>
+                        <span class="hidden md:inline">Refresh Sync</span>
+                    </button>
+                    <button onclick="openCreateProjectModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-stone-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>Buat Folder Klien</span>
+                    </button>
+                    <button onclick="toggleTheme()" title="Ubah Tema" class="w-9 h-9 rounded-xl flex items-center justify-center bg-stone-100 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300">
+                        <i class="theme-icon fa-solid fa-sun text-amber-400"></i>
+                    </button>
+                    <button onclick="logoutToPortal()" class="px-3 py-2.5 rounded-xl bg-stone-200/80 dark:bg-studio-800 hover:bg-rose-500/15 hover:text-rose-500 text-xs font-semibold text-stone-700 dark:text-stone-300 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Admin Main Grid -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- LEFT COLUMN: MULTI-CLIENT FOLDER LIST (4 Cols) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white dark:bg-studio-900 rounded-2xl p-4 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                Folder Klien (<span id="totalProjectsCount">0</span>)
+                            </h2>
+                            <button onclick="resetAllDemoProjects()" class="text-[11px] text-amber-600 dark:text-studio-gold hover:underline font-medium">
+                                Reset Demo
+                            </button>
+                        </div>
+
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                            <input type="text" oninput="filterAdminProjects(this.value)" placeholder="Cari folder atau nama pasangan..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-amber-500">
+                        </div>
+
+                        <div id="adminProjectList" class="space-y-2.5 max-h-[68vh] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: SELECTED PROJECT & HARD DISK SYNC (8 Cols) -->
+                <div class="lg:col-span-8 space-y-6" id="adminProjectDetailPane"></div>
+
+            </div>
+        </main>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: BUAT FOLDER KLIEN BARU                                         -->
+    <!-- ===================================================================== -->
+    <div id="createProjectModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-studio-900 border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                        <i class="fa-solid fa-folder-plus"></i>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold">Buat Folder Klien Baru</h3>
+                </div>
+                <button onclick="closeCreateProjectModal()" class="text-stone-400 hover:text-stone-600 dark:hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleCreateNewProject(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Nama Folder / Login Klien *</label>
+                    <input type="text" id="newProjSlug" required placeholder="Contoh: Fajar-Nadia-2026" oninput="this.value = this.value.replace(/\s+/g, '-')" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm font-mono focus:outline-none focus:border-amber-500">
+                    <p class="text-[11px] text-stone-400 mt-1">Gunakan tanda hubung (-) tanpa spasi. Ini yang diketik klien saat login.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Nama Pasangan / Judul Acara *</label>
+                    <input type="text" id="newProjCouple" required placeholder="Contoh: Fajar & Nadia Wedding" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Tanggal Acara</label>
+                        <input type="text" id="newProjDate" value="20 Desember 2026" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">PIN Akses Klien *</label>
+                        <input type="text" id="newProjPin" required value="2026" maxlength="12" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm font-mono focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Kuota Maksimal Foto Edit</label>
+                    <input type="number" id="newProjQuota" required value="100" min="1" max="5000" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeCreateProjectModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-500 hover:bg-stone-100 dark:hover:bg-studio-800">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-studio-gold hover:bg-studio-goldHover text-stone-950 font-bold text-xs shadow-lg">Simpan Folder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PENGATURAN FIREBASE CLOUD FIRESTORE + PANDUAN 5 MENIT          -->
+    <!-- ===================================================================== -->
+    <div id="cloudSettingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-studio-900 border border-stone-200 dark:border-stone-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 my-8">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-cloud-bolt"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-lg font-bold">Pengaturan Cloud (Firebase Firestore)</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Agar pilihan & login folder klien tersimpan otomatis lintas perangkat (HP Klien ↔ Laptop Fotografer)</p>
+                    </div>
+                </div>
+                <button onclick="closeCloudSettingsModal()" class="text-stone-400 hover:text-stone-600 dark:hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- 5-Minute Setup Guide Accordion/Box -->
+            <div class="p-4 rounded-2xl bg-stone-50 dark:bg-studio-800/80 border border-stone-200 dark:border-stone-700 space-y-2 text-xs">
+                <div class="font-bold text-amber-600 dark:text-studio-gold flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>Panduan Cepat 5 Menit Setup Firebase Gratis:</span>
+                </div>
+                <ol class="list-decimal list-inside space-y-1 text-stone-600 dark:text-stone-300 leading-relaxed">
+                    <li>Buka <code class="px-1 py-0.5 rounded bg-stone-200 dark:bg-studio-700 font-mono">console.firebase.google.com</code> lalu buat project baru (gratis paket Spark).</li>
+                    <li>Klik menu <strong>Firestore Database</strong> → <strong>Create database</strong> → pilih <em>Start in test mode</em> (atau aturan baca/tulis untuk koleksi <code class="font-mono">wedding_projects</code>).</li>
+                    <li>Masuk ke <strong>Project Settings</strong> (ikon roda gigi) → <strong>Your apps</strong> → pilih ikon Web (<code class="font-mono">&lt;/&gt;</code>) dan salin objek <code class="font-mono">firebaseConfig</code>.</li>
+                    <li>Tempelkan JSON/JS config di bawah ini lalu klik <strong>Simpan & Test Koneksi</strong>. Jika dikosongkan, aplikasi otomatis berjalan dalam <strong>Mode Lokal/Demo</strong>.</li>
+                </ol>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-stone-600 dark:text-stone-300">Konfigurasi Firebase (`firebaseConfig`)</label>
+                    <button type="button" onclick="fillSampleFirebaseFormat()" class="text-[11px] text-amber-600 dark:text-studio-gold hover:underline">Isi Contoh Format</button>
+                </div>
+                <textarea id="firebaseConfigInput" rows="7" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "nama-project.firebaseapp.com",
+  "projectId": "nama-project",
+  "storageBucket": "nama-project.appspot.com",
+  "messagingSenderId": "1234567890",
+  "appId": "1:1234567890:web:abcdef"
+}' class="w-full p-3.5 rounded-xl bg-stone-50 dark:bg-studio-800 border border-stone-200 dark:border-stone-700 font-mono text-xs focus:outline-none focus:border-amber-500"></textarea>
+
+                <div id="cloudTestResultBox" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200 dark:border-stone-800">
+                <button type="button" onclick="clearFirebaseConfig()" class="px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-semibold">
+                    Hapus Config (Mode Lokal)
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeCloudSettingsModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-500 hover:bg-stone-100 dark:hover:bg-studio-800">Tutup</button>
+                    <button type="button" onclick="saveAndTestFirebaseConfig()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-plug"></i>
+                        <span>Simpan & Test Koneksi</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CLIENT FINALIZE & EXPORT (.JSON / .TXT / WHATSAPP)            -->
+    <!-- ===================================================================== -->
+    <div id="clientSubmitModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-studio-900 border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-lg font-bold">Kirim / Finalisasi Pilihan Foto</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Simpan status selesai & kirim ringkasan ke fotografer</p>
+                    </div>
+                </div>
+                <button onclick="closeClientSubmitModal()" class="text-stone-400 hover:text-stone-600 dark:hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-stone-50 dark:bg-studio-800/70 border border-stone-200 dark:border-stone-700 space-y-2 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                    <span class="text-stone-500">Nama Folder:</span>
+                    <span id="subFolderSlug" class="font-mono font-bold text-amber-500">Rizky-Dinda-2026</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-stone-500">Total Foto Terpilih:</span>
+                    <span id="subSelectedCount" class="font-bold">0 / 100 Foto</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-stone-500">Catatan Revisi Edit:</span>
+                    <span id="subNotesCount" class="font-semibold">0 Foto</span>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="finalizeClientSelectionAndWA()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Finalisasi & Kirim Konfirmasi WhatsApp</span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="downloadClientSelectionJson()" class="py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-studio-gold border border-amber-500/30 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-solid fa-file-code"></i>
+                        <span>Cadangan .JSON</span>
+                    </button>
+                    <button onclick="downloadClientSelectionTxt()" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-studio-800 hover:bg-stone-200 dark:hover:bg-studio-700 text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-regular fa-file-lines"></i>
+                        <span>Daftar .TXT</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FULLSCREEN LIGHTBOX MODAL                                             -->
+    <!-- ===================================================================== -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex flex-col justify-between select-none">
+        
+        <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-gradient-to-b from-black/85 to-transparent text-white z-10">
+            <div class="flex items-center gap-3">
+                <span id="lbCounter" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-mono">1 / 10</span>
+                <div>
+                    <h3 id="lbFilename" class="text-sm sm:text-base font-mono font-semibold tracking-wide">DSC04101.JPG</h3>
+                    <p id="lbStatusBadge" class="text-[11px] text-stone-400">Belum dipilih</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleLightboxZoom()" title="Zoom In / Out" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                    <i id="lbZoomIcon" class="fa-solid fa-magnifying-glass-plus"></i>
+                </button>
+
+                <button onclick="toggleSelectCurrentLightbox()" id="lbSelectBtn" class="px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/20">
+                    <i id="lbHeartIcon" class="fa-regular fa-heart"></i>
+                    <span id="lbSelectText">Pilih Foto (Spasi)</span>
+                </button>
+
+                <button onclick="closeLightbox()" title="Tutup (Esc)" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-rose-600/80 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="relative flex-1 flex items-center justify-center px-2 sm:px-14 overflow-hidden" id="lbStage">
+            <button onclick="navigateLightbox(-1)" title="Sebelumnya (ArrowLeft)" class="absolute left-2 sm:left-5 z-10 w-11 h-11 rounded-full bg-black/60 hover:bg-studio-gold hover:text-stone-950 text-white border border-white/15 flex items-center justify-center transition-all">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <img id="lbImage" src="" alt="Preview Foto" onclick="toggleLightboxZoom()" class="max-h-[70vh] sm:max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl transition-transform duration-300 cursor-zoom-in">
+
+            <button onclick="navigateLightbox(1)" title="Berikutnya (ArrowRight)" class="absolute right-2 sm:right-5 z-10 w-11 h-11 rounded-full bg-black/60 hover:bg-studio-gold hover:text-stone-950 text-white border border-white/15 flex items-center justify-center transition-all">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="px-4 sm:px-6 py-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent text-white">
+            <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div class="relative flex-1">
+                    <i class="fa-regular fa-pen-to-square absolute left-3.5 top-1/2 -translate-y-1/2 text-studio-gold text-sm"></i>
+                    <input type="text" id="lbNoteInput" oninput="saveCurrentLightboxNote(this.value)" placeholder="Tulis catatan edit (misal: Haluskan kulit, cerahkan latar, crop lurus)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:border-studio-gold focus:outline-none text-xs sm:text-sm text-white placeholder-stone-400">
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-2 text-[11px] text-stone-400">
+                    <span><kbd class="px-1.5 py-0.5 bg-white/10 rounded">←</kbd> <kbd class="px-1.5 py-0.5 bg-white/10 rounded">→</kbd> Geser</span>
+                    <span><kbd class="px-1.5 py-0.5 bg-white/10 rounded">Spasi</kbd> Pilih</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN APPLICATION SCRIPT (FIREBASE FIRESTORE + LOCAL & DISK SYNC)     -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            getDocs,
+            deleteDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =====================================================================
+        // CONSTANTS & SEED DATA
+        // =====================================================================
+        const LOCAL_PROJECTS_KEY = 'heybee_project_cloud_studio_v1';
+        const FIREBASE_CFG_KEY = 'heybee_project_firebase_config_v1';
+        const ADMIN_MASTER_PIN = 'admin123';
+        const FIRESTORE_COLLECTION = 'wedding_projects';
+        const RAW_EXTENSIONS = ['.ARW', '.CR3', '.CR2', '.NEF', '.RAF', '.DNG', '.ORF', '.RW2'];
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCdYOrgTjNH5JtTsKkGKqK8Q6OPjhieWqc",
+            authDomain: "heybeeproject.firebaseapp.com",
+            projectId: "heybeeproject",
+            storageBucket: "heybeeproject.firebasestorage.app",
+            messagingSenderId: "477950716431",
+            appId: "1:477950716431:web:2f61800141a3d42ab2917a",
+            measurementId: "G-M9DK36M03W"
+        };
+
+        const SAMPLE_PHOTO_SETS = {
+            'Rizky-Dinda-2026': [
+                { filename: 'DSC04101.JPG', title: 'Akad Nikah - Ijab Kabul', bg: '29221c', accent: 'd4af37', selected: true, note: 'Tolong haluskan kulit wajah & tone hangat natural' },
+                { filename: 'DSC04108.JPG', title: 'Pemasangan Cincin', bg: '1e242b', accent: 'e2c07d', selected: true, note: '' },
+                { filename: 'DSC04115.JPG', title: 'Buku Nikah & Senyum Bahagia', bg: '2a1f24', accent: 'f0c987', selected: false, note: '' },
+                { filename: 'DSC04120.JPG', title: 'Sungkem Orang Tua Haru', bg: '232328', accent: 'd4af37', selected: true, note: 'Crop sedikit tamu di pinggir kiri ya kak' },
+                { filename: 'DSC04129.JPG', title: 'Potret Pelaminan Utama', bg: '1b222c', accent: 'fbbf24', selected: true, note: 'Cerahkan background bunga' },
+                { filename: 'DSC04136.JPG', title: 'Detail Gaun & Hand Bouquet', bg: '292524', accent: 'e7e5e4', selected: false, note: '' },
+                { filename: 'DSC04144.JPG', title: 'Foto Bersama Bridesmaids', bg: '1f292e', accent: 'fcd34d', selected: true, note: '' },
+                { filename: 'DSC04152.JPG', title: 'Golden Hour Outdoor Couple', bg: '332418', accent: 'f59e0b', selected: true, note: 'Kecilkan sedikit lengan kanan pengantin wanita' },
+                { filename: 'DSC04160.JPG', title: 'Candid Tawa Lepas', bg: '222026', accent: 'd4af37', selected: false, note: '' },
+                { filename: 'DSC04169.JPG', title: 'Potret Keluarga Inti', bg: '262322', accent: 'e5c158', selected: true, note: 'Untuk cetak kanvas 16R' }
+            ],
+            'Bima-Sari-Akad': [
+                { filename: 'IMG_8801.JPG', title: 'Persiapan Makeup Pengantin', bg: '2b2124', accent: 'f59e0b', selected: true, note: '' },
+                { filename: 'IMG_8812.JPG', title: 'Prosesi Masuk Mempelai Pria', bg: '1d242b', accent: 'd4af37', selected: false, note: '' },
+                { filename: 'IMG_8824.JPG', title: 'Momen Sah Akad Nikah', bg: '27221d', accent: 'fbbf24', selected: true, note: 'Pertajam ekspresi wajah' },
+                { filename: 'IMG_8835.JPG', title: 'Sungkeman Keluarga', bg: '1f2026', accent: 'e2c07d', selected: true, note: '' },
+                { filename: 'IMG_8849.JPG', title: 'Couple Session Masjid Agung', bg: '1a2625', accent: '34d399', selected: false, note: '' },
+                { filename: 'IMG_8860.JPG', title: 'Detail Cincin & Mahar', bg: '292524', accent: 'd4af37', selected: false, note: '' }
+            ]
+        };
+
+        // Cloud Runtime State
+        let cloudState = {
+            enabled: false,
+            app: null,
+            db: null,
+            unsubscribeAll: null
+        };
+
+        // Volatile local disk handles (per folder slug)
+        const runtimeDisk = {
+            dirHandles: {},     // { [slug]: FileSystemDirectoryHandle }
+            livePhotos: {},     // { [slug]: Array<{ filename, baseName, url, fileHandle }> }
+            rawFilesMap: {}     // { [slug]: Map<LOWER_BASENAME, Array<{ name, fileHandle, rawFile }>> }
+        };
+
+        // Application Projects State
+        let appData = {
+            projects: []
+        };
+
+        // UI Session State
+        const session = {
+            activeClientSlug: null,
+            adminSelectedSlug: null,
+            adminSearch: '',
+            clientFilter: 'all',
+            clientSearch: '',
+            clientGridCols: 4,
+            lightboxIndex: -1,
+            lightboxZoomed: false,
+            filteredClientPhotos: []
+        };
+
+        // =====================================================================
+        // INITIALIZATION
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadProjectsFromLocal();
+            setupKeyboardShortcuts();
+            setupTouchSwipe();
+            await initFirebaseFromSavedConfig();
+        });
+
+        function createInitialSeedProjects() {
+            return [
+                {
+                    slug: 'Rizky-Dinda-2026',
+                    coupleName: 'Rizky & Dinda Wedding',
+                    eventDate: '14 Desember 2026',
+                    pin: '1234',
+                    maxQuota: 100,
+                    status: 'Sedang Dipilih',
+                    localFolderLinkedName: 'Demo Folder (10 Foto)',
+                    updatedAt: Date.now(),
+                    photosMeta: SAMPLE_PHOTO_SETS['Rizky-Dinda-2026'].map(p => ({
+                        filename: p.filename,
+                        baseName: p.filename.replace(/\.[^/.]+$/, ''),
+                        selected: p.selected,
+                        note: p.note
+                    }))
+                },
+                {
+                    slug: 'Bima-Sari-Akad',
+                    coupleName: 'Bima & Sari (Akad Nikah)',
+                    eventDate: '22 November 2026',
+                    pin: '2026',
+                    maxQuota: 50,
+                    status: 'Selesai & Siap Sync',
+                    localFolderLinkedName: 'Demo Folder (6 Foto)',
+                    updatedAt: Date.now() - 86400000,
+                    photosMeta: SAMPLE_PHOTO_SETS['Bima-Sari-Akad'].map(p => ({
+                        filename: p.filename,
+                        baseName: p.filename.replace(/\.[^/.]+$/, ''),
+                        selected: p.selected,
+                        note: p.note
+                    }))
+                }
+            ];
+        }
+
+        function loadProjectsFromLocal() {
+            try {
+                const raw = localStorage.getItem(LOCAL_PROJECTS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        appData.projects = parsed;
+                    } else {
+                        appData.projects = createInitialSeedProjects();
+                        saveProjectsToLocal();
+                    }
+                } else {
+                    appData.projects = createInitialSeedProjects();
+                    saveProjectsToLocal();
+                }
+            } catch (e) {
+                appData.projects = createInitialSeedProjects();
+            }
+
+            if (!session.adminSelectedSlug && appData.projects.length > 0) {
+                session.adminSelectedSlug = appData.projects[0].slug;
+            }
+        }
+
+        function saveProjectsToLocal() {
+            try {
+                localStorage.setItem(LOCAL_PROJECTS_KEY, JSON.stringify(appData.projects));
+            } catch (e) {
+                console.warn('LocalStorage penuh:', e);
+            }
+        }
+
+        function parseFirebaseConfigInput(rawInput) {
+            let cleaned = String(rawInput || '').trim();
+            if (!cleaned) {
+                throw new Error('Konfigurasi Firebase kosong.');
+            }
+
+            // Support pasting full JS snippet like "const firebaseConfig = { ... };"
+            const objStart = cleaned.indexOf('{');
+            const objEnd = cleaned.lastIndexOf('}');
+            if (objStart !== -1 && objEnd !== -1 && objEnd > objStart) {
+                cleaned = cleaned.slice(objStart, objEnd + 1);
+            }
+
+            let parsed = null;
+            try {
+                parsed = JSON.parse(cleaned);
+            } catch (_) {
+                // Convert unquoted JS object keys into valid JSON keys
+                const jsonLike = cleaned
+                    .replace(/\/\/[^\n]*/g, '')
+                    .replace(/\/\*[\s\S]*?\*\//g, '')
+                    .replace(/,\s*([}\]])/g, '$1')
+                    .replace(/([a-zA-Z0-9_]+)\s*:/g, '"$1":')
+                    .replace(/'/g, '"');
+                parsed = JSON.parse(jsonLike);
+            }
+
+            if (!parsed || typeof parsed !== 'object' || !parsed.apiKey || !parsed.projectId) {
+                throw new Error('Properti apiKey dan projectId wajib ada di firebaseConfig.');
+            }
+
+            return parsed;
+        }
+
+        function getSavedOrDefaultFirebaseRaw() {
+            const savedRaw = localStorage.getItem(FIREBASE_CFG_KEY);
+            return savedRaw && savedRaw.trim()
+                ? savedRaw.trim()
+                : JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+        }
+
+        async function initFirebaseFromSavedConfig() {
+            const rawConfig = getSavedOrDefaultFirebaseRaw();
+            document.getElementById('firebaseConfigInput').value = rawConfig;
+            try {
+                const cfg = parseFirebaseConfigInput(rawConfig);
+                await connectFirestore(cfg, false, { seedIfEmpty: true });
+            } catch (err) {
+                console.warn('Firebase config tidak valid, fallback ke mode lokal:', err);
+                updateCloudStatusUI(false, 'Mode Lokal (Fallback)');
+            }
+        }
+
+        function formatFirestoreErrorMessage(err, projectId) {
+            const msg = String(err?.message || err || '');
+            const code = String(err?.code || '');
+            if (code.includes('permission-denied') || msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient permissions')) {
+                return `Akses Firestore (${projectId}) ditolak oleh Security Rules. Buka Firebase Console > Firestore Database > Rules untuk project "${projectId}", lalu izinkan baca/tulis (misal mode test/authenticated) dan klik Simpan & Test Koneksi.`;
+            }
+            return `Gagal terhubung ke Firestore (${projectId}): ${msg}. Aplikasi tetap berjalan dengan penyimpanan lokal.`;
+        }
+
+        async function connectFirestore(configObj, showSuccessToast = true, options = {}) {
+            const { seedIfEmpty = false } = options;
+            try {
+                if (cloudState.unsubscribeAll) {
+                    cloudState.unsubscribeAll();
+                    cloudState.unsubscribeAll = null;
+                }
+                if (cloudState.app) {
+                    await deleteApp(cloudState.app);
+                    cloudState.app = null;
+                    cloudState.db = null;
+                }
+
+                const appInstance = initializeApp(configObj, 'heybeeproject_' + Date.now());
+                const dbInstance = getFirestore(appInstance);
+
+                // Test read collection
+                const colRef = collection(dbInstance, FIRESTORE_COLLECTION);
+                const initialSnap = await getDocs(colRef);
+
+                cloudState.app = appInstance;
+                cloudState.db = dbInstance;
+                cloudState.enabled = true;
+
+                // Seed initial sample/local projects if Firestore collection is empty
+                if (initialSnap.empty && seedIfEmpty && appData.projects.length > 0) {
+                    for (const proj of appData.projects) {
+                        await setDoc(doc(dbInstance, FIRESTORE_COLLECTION, proj.slug), JSON.parse(JSON.stringify(proj)));
+                    }
+                }
+
+                // Subscribe real-time updates across devices
+                cloudState.unsubscribeAll = onSnapshot(colRef, (snapshot) => {
+                    const cloudProjects = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && data.slug) {
+                            cloudProjects.push(data);
+                        }
+                    });
+
+                    if (cloudProjects.length > 0) {
+                        cloudProjects.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                        appData.projects = cloudProjects;
+                        saveProjectsToLocal();
+
+                        if (!session.adminSelectedSlug || !appData.projects.some(p => p.slug === session.adminSelectedSlug)) {
+                            session.adminSelectedSlug = appData.projects[0]?.slug || null;
+                        }
+
+                        if (!document.getElementById('adminWorkspace').classList.contains('hidden')) {
+                            renderAdminDashboard();
+                        }
+                        if (!document.getElementById('clientWorkspace').classList.contains('hidden') && session.activeClientSlug) {
+                            renderClientWorkspace();
+                        }
+                    }
+                }, (err) => {
+                    console.error('Firestore listener error:', err);
+                    cloudState.enabled = false;
+                    updateCloudStatusUI(false, 'Cloud Diblokir (Lokal)');
+                    showToast(formatFirestoreErrorMessage(err, configObj.projectId), 'warning');
+                });
+
+                updateCloudStatusUI(true, `Cloud Aktif: ${configObj.projectId}`);
+                if (showSuccessToast) {
+                    showToast(`Terhubung ke Firebase Firestore (${configObj.projectId})!`, 'success');
+                }
+                return true;
+            } catch (err) {
+                cloudState.enabled = false;
+                const friendlyErr = formatFirestoreErrorMessage(err, configObj.projectId);
+                updateCloudStatusUI(false, 'Mode Lokal (Offline)');
+                if (showSuccessToast) {
+                    showToast(friendlyErr, 'error');
+                } else {
+                    console.info('Firestore auto-init fallback:', friendlyErr);
+                }
+                return false;
+            }
+        }
+
+        async function persistProject(project) {
+            project.updatedAt = Date.now();
+            const idx = appData.projects.findIndex(p => p.slug === project.slug);
+            if (idx >= 0) {
+                appData.projects[idx] = project;
+            } else {
+                appData.projects.unshift(project);
+            }
+            saveProjectsToLocal();
+
+            if (cloudState.enabled && cloudState.db) {
+                try {
+                    const docRef = doc(cloudState.db, FIRESTORE_COLLECTION, project.slug);
+                    await setDoc(docRef, JSON.parse(JSON.stringify(project)));
+                } catch (err) {
+                    console.error('Gagal sync ke Firestore:', err);
+                    showToast('Tersimpan di lokal, namun gagal sync ke Cloud. Cek aturan Firestore.', 'warning');
+                }
+            }
+        }
+
+        async function removeProjectBySlug(slug) {
+            appData.projects = appData.projects.filter(p => p.slug !== slug);
+            if (session.adminSelectedSlug === slug) {
+                session.adminSelectedSlug = appData.projects[0]?.slug || null;
+            }
+            saveProjectsToLocal();
+
+            if (cloudState.enabled && cloudState.db) {
+                try {
+                    await deleteDoc(doc(cloudState.db, FIRESTORE_COLLECTION, slug));
+                } catch (err) {
+                    console.warn('Gagal menghapus dokumen di Firestore:', err);
+                }
+            }
+        }
+
+        window.syncAllFromCloudNow = async function () {
+            const icon = document.getElementById('adminRefreshIcon');
+            icon.classList.add('fa-spin');
+            try {
+                if (cloudState.enabled && cloudState.db) {
+                    const snap = await getDocs(collection(cloudState.db, FIRESTORE_COLLECTION));
+                    const list = [];
+                    snap.forEach(d => { if (d.data()?.slug) list.push(d.data()); });
+                    if (list.length > 0) {
+                        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                        appData.projects = list;
+                        saveProjectsToLocal();
+                    }
+                    renderAdminDashboard();
+                    showToast('Data berhasil disinkronkan dari Firebase Cloud!', 'success');
+                } else {
+                    loadProjectsFromLocal();
+                    renderAdminDashboard();
+                    showToast('Data dimuat ulang dari penyimpanan lokal.', 'info');
+                }
+            } finally {
+                setTimeout(() => icon.classList.remove('fa-spin'), 450);
+            }
+        };
+
+        function updateCloudStatusUI(isOnline, labelText) {
+            const portalDot = document.getElementById('portalCloudDot');
+            const portalLabel = document.getElementById('portalCloudLabel');
+            const adminDot = document.getElementById('adminCloudDot');
+            const adminLabel = document.getElementById('adminCloudLabel');
+            const adminBadge = document.getElementById('adminCloudBadgeBtn');
+            const clientSyncInd = document.getElementById('clientSyncIndicator');
+
+            if (isOnline) {
+                portalDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                portalLabel.textContent = labelText;
+                adminDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+                adminLabel.textContent = labelText;
+                adminBadge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full border bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 flex items-center gap-1.5';
+                clientSyncInd.innerHTML = '<i class="fa-solid fa-cloud-check text-emerald-500 mr-1"></i>Cloud Sync Aktif';
+            } else {
+                portalDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                portalLabel.textContent = labelText;
+                adminDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+                adminLabel.textContent = labelText;
+                adminBadge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full border bg-amber-500/15 text-amber-600 dark:text-studio-gold border-amber-500/30 flex items-center gap-1.5';
+                clientSyncInd.innerHTML = '<i class="fa-solid fa-hard-drive text-amber-500 mr-1"></i>Mode Lokal';
+            }
+        }
+
+        // Cloud Settings Modal Handlers
+        window.openCloudSettingsModal = function () {
+            const inputEl = document.getElementById('firebaseConfigInput');
+            if (!inputEl.value.trim()) {
+                inputEl.value = getSavedOrDefaultFirebaseRaw();
+            }
+            const box = document.getElementById('cloudTestResultBox');
+            box.classList.add('hidden');
+            document.getElementById('cloudSettingsModal').classList.remove('hidden');
+        };
+
+        window.closeCloudSettingsModal = function () {
+            document.getElementById('cloudSettingsModal').classList.add('hidden');
+        };
+
+        window.fillSampleFirebaseFormat = function () {
+            const defaultFormatted = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+            document.getElementById('firebaseConfigInput').value = defaultFormatted;
+            localStorage.setItem(FIREBASE_CFG_KEY, defaultFormatted);
+            showToast('Konfigurasi default HEYBEE PROJECT (heybeeproject) dimuat.', 'info');
+        };
+
+        window.clearFirebaseConfig = async function () {
+            localStorage.removeItem(FIREBASE_CFG_KEY);
+            document.getElementById('firebaseConfigInput').value = '';
+            if (cloudState.unsubscribeAll) {
+                cloudState.unsubscribeAll();
+                cloudState.unsubscribeAll = null;
+            }
+            cloudState.enabled = false;
+            updateCloudStatusUI(false, 'Mode Lokal / Demo');
+
+            const box = document.getElementById('cloudTestResultBox');
+            box.className = 'p-3 rounded-xl text-xs font-medium bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30';
+            box.textContent = 'Konfigurasi cloud dikosongkan. Aplikasi berjalan dalam Mode Lokal. Klik "Isi Contoh Format" untuk mengembalikan config heybeeproject.';
+            box.classList.remove('hidden');
+            showToast('Kembali ke Mode Penyimpanan Lokal.', 'info');
+        };
+
+        window.saveAndTestFirebaseConfig = async function () {
+            const raw = document.getElementById('firebaseConfigInput').value.trim();
+            const box = document.getElementById('cloudTestResultBox');
+            box.classList.remove('hidden');
+
+            if (!raw) {
+                box.className = 'p-3 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-500 border border-rose-500/30';
+                box.textContent = 'Silakan masukkan objek firebaseConfig terlebih dahulu.';
+                return;
+            }
+
+            try {
+                const cfg = parseFirebaseConfigInput(raw);
+                localStorage.setItem(FIREBASE_CFG_KEY, raw);
+                box.className = 'p-3 rounded-xl text-xs font-medium bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30';
+                box.textContent = `Menguji koneksi ke Firestore project "${cfg.projectId}"...`;
+
+                const ok = await connectFirestore(cfg, true, { seedIfEmpty: true });
+                if (ok) {
+                    for (const proj of appData.projects) {
+                        await setDoc(doc(cloudState.db, FIRESTORE_COLLECTION, proj.slug), JSON.parse(JSON.stringify(proj)));
+                    }
+                    box.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+                    box.textContent = `Berhasil terhubung ke Firestore (${cfg.projectId}) dan data folder sudah disinkronkan!`;
+                } else {
+                    box.className = 'p-3 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-500 border border-rose-500/30';
+                    box.textContent = formatFirestoreErrorMessage({ message: 'Koneksi gagal atau ditolak aturan Firestore.' }, cfg.projectId);
+                }
+            } catch (err) {
+                box.className = 'p-3 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-500 border border-rose-500/30';
+                box.textContent = `Format config tidak valid: ${err.message}`;
+            }
+        };
+
+        // =====================================================================
+        // DEMO SVG & PHOTO HYDRATION
+        // =====================================================================
+        function buildDemoSvg(item, folderSlug, index) {
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+                <defs>
+                    <linearGradient id="g_${folderSlug}_${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#${item.bg}" />
+                        <stop offset="100%" stop-color="#0d0d11" />
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="600" fill="url(#g_${folderSlug}_${index})" />
+                <circle cx="400" cy="245" r="135" fill="none" stroke="#${item.accent}" stroke-width="1.5" stroke-opacity="0.35" />
+                <circle cx="425" cy="245" r="135" fill="none" stroke="#${item.accent}" stroke-width="1.5" stroke-opacity="0.2" />
+                <text x="400" y="240" font-family="Georgia, serif" font-size="25" fill="#ffffff" text-anchor="middle">${item.title}</text>
+                <text x="400" y="278" font-family="monospace" font-size="16" fill="#${item.accent}" text-anchor="middle" letter-spacing="3">${item.filename}</text>
+                <text x="400" y="545" font-family="sans-serif" font-size="13" fill="#a8a29e" text-anchor="middle">Folder: ${folderSlug} • HEYBEE PROJECT Cloud Studio</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function getHydratedProjectPhotos(project) {
+            const liveList = runtimeDisk.livePhotos[project.slug];
+            const metaMap = new Map((project.photosMeta || []).map(m => [m.filename, m]));
+
+            if (liveList && liveList.length > 0) {
+                return liveList.map((liveItem, idx) => {
+                    const saved = metaMap.get(liveItem.filename) || { selected: false, note: '' };
+                    return {
+                        index: idx + 1,
+                        filename: liveItem.filename,
+                        baseName: liveItem.baseName,
+                        url: liveItem.url,
+                        selected: !!saved.selected,
+                        note: saved.note || '',
+                        fileHandle: liveItem.fileHandle || null
+                    };
+                });
+            }
+
+            const demoSet = SAMPLE_PHOTO_SETS[project.slug] || [];
+            const demoMap = new Map(demoSet.map((d, i) => [d.filename, { ...d, idx: i }]));
+
+            return (project.photosMeta || []).map((meta, idx) => {
+                const tpl = demoMap.get(meta.filename) || {
+                    filename: meta.filename,
+                    title: project.coupleName,
+                    bg: '202026',
+                    accent: 'd4af37'
+                };
+                return {
+                    index: idx + 1,
+                    filename: meta.filename,
+                    baseName: meta.baseName || meta.filename.replace(/\.[^/.]+$/, ''),
+                    url: buildDemoSvg(tpl, project.slug, idx),
+                    selected: !!meta.selected,
+                    note: meta.note || '',
+                    fileHandle: null
+                };
+            });
+        }
+
+        // =====================================================================
+        // PORTAL LOGIN & NAVIGATION
+        // =====================================================================
+        window.switchLoginTab = function (role) {
+            const clientForm = document.getElementById('clientLoginForm');
+            const adminForm = document.getElementById('adminLoginForm');
+            const tabClient = document.getElementById('tabLoginClient');
+            const tabAdmin = document.getElementById('tabLoginAdmin');
+
+            if (role === 'client') {
+                clientForm.classList.remove('hidden');
+                adminForm.classList.add('hidden');
+                tabClient.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-studio-700 text-stone-900 dark:text-white shadow';
+                tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white';
+            } else {
+                adminForm.classList.remove('hidden');
+                clientForm.classList.add('hidden');
+                tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-studio-700 text-stone-900 dark:text-white shadow';
+                tabClient.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white';
+            }
+        };
+
+        window.fillLoginInput = function (slug, pin) {
+            document.getElementById('loginFolderSlug').value = slug;
+            document.getElementById('loginFolderPin').value = pin;
+        };
+
+        window.handleClientLogin = async function (event) {
+            event.preventDefault();
+            const slugInput = document.getElementById('loginFolderSlug').value.trim();
+            const pinInput = document.getElementById('loginFolderPin').value.trim();
+
+            // Refresh latest cloud project if connected
+            if (cloudState.enabled && cloudState.db) {
+                try {
+                    const snap = await getDocs(collection(cloudState.db, FIRESTORE_COLLECTION));
+                    const list = [];
+                    snap.forEach(d => { if (d.data()?.slug) list.push(d.data()); });
+                    if (list.length > 0) {
+                        appData.projects = list;
+                        saveProjectsToLocal();
+                    }
+                } catch (e) { /* fallback to current */ }
+            }
+
+            const project = appData.projects.find(p => p.slug.toLowerCase() === slugInput.toLowerCase());
+            if (!project) {
+                showToast(`Folder "${slugInput}" tidak ditemukan. Cek kembali Nama Folder dari fotografer.`, 'error');
+                return;
+            }
+            if (project.pin && project.pin !== pinInput) {
+                showToast('PIN Akses Folder salah.', 'error');
+                return;
+            }
+
+            enterClientGallery(project.slug);
+        };
+
+        window.quickDemoClientLogin = function (slug) {
+            const proj = appData.projects.find(p => p.slug === slug) || appData.projects[0];
+            if (proj) enterClientGallery(proj.slug);
+        };
+
+        function enterClientGallery(slug) {
+            session.activeClientSlug = slug;
+            session.clientFilter = 'all';
+            session.clientSearch = '';
+            document.getElementById('clientSearchInput').value = '';
+
+            document.getElementById('portalView').classList.add('hidden');
+            document.getElementById('adminWorkspace').classList.add('hidden');
+            document.getElementById('clientWorkspace').classList.remove('hidden');
+
+            renderClientWorkspace();
+            showToast(`Masuk ke folder galeri "${slug}".`, 'success');
+        }
+
+        window.handleAdminLogin = function (event) {
+            event.preventDefault();
+            const pin = document.getElementById('adminMasterPin').value.trim();
+            if (pin !== ADMIN_MASTER_PIN) {
+                showToast('PIN Master Fotografer salah. (Default: admin123)', 'error');
+                return;
+            }
+            enterAdminDashboard();
+        };
+
+        window.quickDemoAdminLogin = function () {
+            enterAdminDashboard();
+        };
+
+        function enterAdminDashboard() {
+            document.getElementById('portalView').classList.add('hidden');
+            document.getElementById('clientWorkspace').classList.add('hidden');
+            document.getElementById('adminWorkspace').classList.remove('hidden');
+
+            if (!session.adminSelectedSlug && appData.projects.length > 0) {
+                session.adminSelectedSlug = appData.projects[0].slug;
+            }
+            renderAdminDashboard();
+        }
+
+        window.logoutToPortal = function () {
+            session.activeClientSlug = null;
+            closeLightbox();
+            document.getElementById('clientWorkspace').classList.add('hidden');
+            document.getElementById('adminWorkspace').classList.add('hidden');
+            document.getElementById('portalView').classList.remove('hidden');
+        };
+
+        // =====================================================================
+        // CLIENT PROOFING GALLERY WORKSPACE
+        // =====================================================================
+        function getActiveClientProject() {
+            return appData.projects.find(p => p.slug === session.activeClientSlug);
+        }
+
+        function renderClientWorkspace() {
+            const project = getActiveClientProject();
+            if (!project) return;
+
+            const photos = getHydratedProjectPhotos(project);
+            const selectedPhotos = photos.filter(p => p.selected);
+            const notesCount = photos.filter(p => p.note && p.note.trim().length > 0).length;
+
+            document.getElementById('clientHeaderCouple').textContent = project.coupleName;
+            document.getElementById('clientHeaderFolderBadge').textContent = `Folder: ${project.slug}`;
+            document.getElementById('clientHeaderMeta').textContent = `${project.eventDate} • Total ${photos.length} Foto`;
+            document.getElementById('clientSelectedCount').textContent = selectedPhotos.length;
+            document.getElementById('clientMaxQuota').textContent = project.maxQuota;
+
+            document.getElementById('cCountAll').textContent = photos.length;
+            document.getElementById('cCountSelected').textContent = selectedPhotos.length;
+            document.getElementById('cCountUnselected').textContent = photos.length - selectedPhotos.length;
+            document.getElementById('cCountNotes').textContent = notesCount;
+
+            const qBox = document.getElementById('clientQuotaBox');
+            if (selectedPhotos.length >= project.maxQuota) {
+                qBox.classList.add('border-rose-500/60', 'bg-rose-500/5');
+            } else {
+                qBox.classList.remove('border-rose-500/60', 'bg-rose-500/5');
+            }
+
+            const filtered = photos.filter(p => {
+                if (session.clientSearch && !p.filename.toLowerCase().includes(session.clientSearch)) return false;
+                if (session.clientFilter === 'selected') return p.selected;
+                if (session.clientFilter === 'unselected') return !p.selected;
+                if (session.clientFilter === 'notes') return p.note && p.note.trim().length > 0;
+                return true;
+            });
+
+            session.filteredClientPhotos = filtered;
+
+            const grid = document.getElementById('clientGalleryGrid');
+            const emptyState = document.getElementById('clientEmptyState');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map((photo, fIdx) => {
+                const isSelected = photo.selected;
+                const hasNote = photo.note && photo.note.trim().length > 0;
+
+                return `
+                <div onclick="openLightbox(${fIdx})" class="photo-card group relative rounded-2xl overflow-hidden bg-white dark:bg-studio-900 border-2 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-xl ${isSelected ? 'border-studio-gold ring-2 ring-amber-500/20' : 'border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600'}">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-stone-200 dark:bg-studio-800 relative">
+                        <img src="${photo.url}" alt="${photo.filename}" loading="lazy" class="photo-card-img w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 opacity-85 group-hover:opacity-95 transition-opacity"></div>
+
+                        <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md bg-black/55 backdrop-blur-sm text-white/90 text-[10px] font-mono">
+                                #${String(photo.index).padStart(3, '0')}
+                            </span>
+                            ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-studio-gold text-stone-950 text-[10px] font-bold uppercase tracking-wider shadow"><i class="fa-solid fa-check mr-1"></i>Terpilih</span>` : ''}
+                        </div>
+
+                        <button onclick="toggleClientPhotoSelect('${photo.filename}', event)" title="${isSelected ? 'Batal Pilih' : 'Pilih Foto'}" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-md ${isSelected ? 'bg-rose-500 text-white heart-pop' : 'bg-black/50 hover:bg-black/80 text-white/90 backdrop-blur-sm border border-white/15'}">
+                            <i class="${isSelected ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                        </button>
+
+                        <div class="absolute bottom-0 inset-x-0 p-3 flex items-end justify-between gap-2 text-white">
+                            <div class="min-w-0">
+                                <p class="text-xs font-mono font-semibold truncate">${photo.filename}</p>
+                                ${hasNote ? `<p class="text-[11px] text-amber-300 truncate mt-0.5"><i class="fa-regular fa-comment-dots mr-1"></i>${escapeHtml(photo.note)}</p>` : ''}
+                            </div>
+                            <button onclick="openLightbox(${fIdx}, true); event.stopPropagation();" title="Catatan Edit" class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${hasNote ? 'bg-amber-500 text-stone-950' : 'bg-white/15 hover:bg-white/30 text-white'}">
+                                <i class="fa-regular fa-pen-to-square text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.toggleClientPhotoSelect = async function (filename, event) {
+            if (event) event.stopPropagation();
+            const project = getActiveClientProject();
+            if (!project) return;
+
+            const metaItem = project.photosMeta.find(m => m.filename === filename);
+            if (!metaItem) return;
+
+            const currentSelected = project.photosMeta.filter(m => m.selected).length;
+            if (!metaItem.selected && currentSelected >= project.maxQuota) {
+                showToast(`Kuota maksimal (${project.maxQuota} foto) sudah tercapai!`, 'warning');
+                return;
+            }
+
+            metaItem.selected = !metaItem.selected;
+            if (project.status === 'Menunggu Pilihan' && metaItem.selected) {
+                project.status = 'Sedang Dipilih';
+            }
+
+            await persistProject(project);
+            renderClientWorkspace();
+
+            if (session.lightboxIndex !== -1) {
+                renderLightboxContent();
+            }
+        };
+
+        window.setClientFilter = function (filter) {
+            session.clientFilter = filter;
+            document.querySelectorAll('.c-filter-btn').forEach(btn => {
+                btn.className = 'c-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-studio-800';
+            });
+            const active = document.getElementById('cFilter-' + filter);
+            if (active) {
+                active.className = 'c-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-stone-900 text-white dark:bg-studio-gold dark:text-stone-950 shadow-sm';
+            }
+            renderClientWorkspace();
+        };
+
+        window.handleClientSearch = function (q) {
+            session.clientSearch = q.trim().toLowerCase();
+            renderClientWorkspace();
+        };
+
+        window.resetClientFilters = function () {
+            session.clientSearch = '';
+            document.getElementById('clientSearchInput').value = '';
+            setClientFilter('all');
+        };
+
+        window.toggleClientGridCols = function () {
+            const grid = document.getElementById('clientGalleryGrid');
+            const icon = document.getElementById('clientGridIcon');
+            if (session.clientGridCols === 4) {
+                session.clientGridCols = 3;
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-5';
+                icon.className = 'fa-solid fa-table-cells-large';
+            } else {
+                session.clientGridCols = 4;
+                grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3.5 sm:gap-5';
+                icon.className = 'fa-solid fa-table-cells';
+            }
+        };
+
+        // Client Finalize Modal
+        window.openClientSubmitModal = function () {
+            const project = getActiveClientProject();
+            if (!project) return;
+            const selected = project.photosMeta.filter(m => m.selected);
+            const notes = selected.filter(m => m.note && m.note.trim().length > 0);
+
+            document.getElementById('subFolderSlug').textContent = project.slug;
+            document.getElementById('subSelectedCount').textContent = `${selected.length} / ${project.maxQuota} Foto`;
+            document.getElementById('subNotesCount').textContent = `${notes.length} Foto`;
+            document.getElementById('clientSubmitModal').classList.remove('hidden');
+        };
+
+        window.closeClientSubmitModal = function () {
+            document.getElementById('clientSubmitModal').classList.add('hidden');
+        };
+
+        window.finalizeClientSelectionAndWA = async function () {
+            const project = getActiveClientProject();
+            if (!project) return;
+            const selected = project.photosMeta.filter(m => m.selected);
+            if (selected.length === 0) {
+                showToast('Pilih minimal 1 foto terlebih dahulu.', 'warning');
+                return;
+            }
+
+            project.status = 'Selesai & Siap Sync';
+            await persistProject(project);
+            closeClientSubmitModal();
+
+            const summary = buildPlainTextReport(project);
+            showToast('Pilihan difinalisasi & status diperbarui ke "Selesai & Siap Sync"!', 'success');
+            window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank');
+        };
+
+        window.downloadClientSelectionJson = async function () {
+            const project = getActiveClientProject();
+            if (!project) return;
+            project.status = 'Selesai & Siap Sync';
+            await persistProject(project);
+
+            const payload = {
+                app: 'HEYBEE PROJECT Cloud Studio',
+                exportedAt: new Date().toISOString(),
+                folderSlug: project.slug,
+                coupleName: project.coupleName,
+                selections: project.photosMeta.filter(m => m.selected).map(m => ({
+                    filename: m.filename,
+                    baseName: m.baseName,
+                    selected: true,
+                    note: m.note || ''
+                }))
+            };
+            triggerDownload(`${project.slug}_PILIHAN_KLIEN.json`, JSON.stringify(payload, null, 2), 'application/json');
+            showToast(`File ${project.slug}_PILIHAN_KLIEN.json berhasil diunduh.`, 'success');
+        };
+
+        window.downloadClientSelectionTxt = function () {
+            const project = getActiveClientProject();
+            if (!project) return;
+            triggerDownload(`${project.slug}_DAFTAR_PILIHAN.txt`, buildPlainTextReport(project), 'text/plain;charset=utf-8');
+            showToast('Daftar .TXT berhasil diunduh.', 'success');
+        };
+
+        // =====================================================================
+        // LIGHTBOX FULLSCREEN
+        // =====================================================================
+        window.openLightbox = function (filteredIdx, focusNote = false) {
+            if (filteredIdx < 0 || filteredIdx >= session.filteredClientPhotos.length) return;
+            session.lightboxIndex = filteredIdx;
+            session.lightboxZoomed = false;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            renderLightboxContent();
+
+            if (focusNote) {
+                setTimeout(() => document.getElementById('lbNoteInput').focus(), 80);
+            }
+        };
+
+        window.closeLightbox = function () {
+            session.lightboxIndex = -1;
+            session.lightboxZoomed = false;
+            document.getElementById('lightboxModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        };
+
+        window.navigateLightbox = function (step) {
+            if (session.lightboxIndex === -1 || session.filteredClientPhotos.length === 0) return;
+            const total = session.filteredClientPhotos.length;
+            session.lightboxIndex = (session.lightboxIndex + step + total) % total;
+            session.lightboxZoomed = false;
+            renderLightboxContent();
+        };
+
+        window.toggleLightboxZoom = function () {
+            const img = document.getElementById('lbImage');
+            const icon = document.getElementById('lbZoomIcon');
+            session.lightboxZoomed = !session.lightboxZoomed;
+            if (session.lightboxZoomed) {
+                img.classList.add('zoomed-img');
+                icon.className = 'fa-solid fa-magnifying-glass-minus';
+            } else {
+                img.classList.remove('zoomed-img');
+                icon.className = 'fa-solid fa-magnifying-glass-plus';
+            }
+        };
+
+        function renderLightboxContent() {
+            const photo = session.filteredClientPhotos[session.lightboxIndex];
+            if (!photo) return;
+
+            const img = document.getElementById('lbImage');
+            img.classList.remove('zoomed-img');
+            document.getElementById('lbZoomIcon').className = 'fa-solid fa-magnifying-glass-plus';
+
+            document.getElementById('lbCounter').textContent = `${session.lightboxIndex + 1} / ${session.filteredClientPhotos.length}`;
+            document.getElementById('lbFilename').textContent = photo.filename;
+            img.src = photo.url;
+            document.getElementById('lbNoteInput').value = photo.note || '';
+
+            const btn = document.getElementById('lbSelectBtn');
+            const icon = document.getElementById('lbHeartIcon');
+            const text = document.getElementById('lbSelectText');
+            const status = document.getElementById('lbStatusBadge');
+
+            if (photo.selected) {
+                btn.className = 'px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/30';
+                icon.className = 'fa-solid fa-heart';
+                text.textContent = 'Terpilih (Spasi)';
+                status.innerHTML = '<span class="text-studio-gold font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>Masuk Daftar Edit</span>';
+            } else {
+                btn.className = 'px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/20';
+                icon.className = 'fa-regular fa-heart';
+                text.textContent = 'Pilih Foto (Spasi)';
+                status.textContent = 'Belum dipilih';
+            }
+        }
+
+        window.toggleSelectCurrentLightbox = function () {
+            const photo = session.filteredClientPhotos[session.lightboxIndex];
+            if (photo) window.toggleClientPhotoSelect(photo.filename);
+        };
+
+        let noteSaveTimer = null;
+        window.saveCurrentLightboxNote = function (val) {
+            const photo = session.filteredClientPhotos[session.lightboxIndex];
+            const project = getActiveClientProject();
+            if (!photo || !project) return;
+
+            const metaItem = project.photosMeta.find(m => m.filename === photo.filename);
+            if (!metaItem) return;
+
+            metaItem.note = val;
+            photo.note = val;
+            saveProjectsToLocal();
+            renderClientWorkspace();
+
+            // Debounce cloud write while typing
+            clearTimeout(noteSaveTimer);
+            noteSaveTimer = setTimeout(() => {
+                persistProject(project);
+            }, 450);
+        };
+
+        function setupKeyboardShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                if (session.lightboxIndex === -1) return;
+                if (document.activeElement === document.getElementById('lbNoteInput')) {
+                    if (e.key === 'Escape') document.getElementById('lbNoteInput').blur();
+                    return;
+                }
+                if (e.key === 'Escape') closeLightbox();
+                else if (e.key === 'ArrowRight') { e.preventDefault(); navigateLightbox(1); }
+                else if (e.key === 'ArrowLeft') { e.preventDefault(); navigateLightbox(-1); }
+                else if (e.code === 'Space') { e.preventDefault(); toggleSelectCurrentLightbox(); }
+            });
+        }
+
+        function setupTouchSwipe() {
+            const stage = document.getElementById('lbStage');
+            let startX = 0;
+            stage.addEventListener('touchstart', e => { startX = e.changedTouches[0].screenX; }, { passive: true });
+            stage.addEventListener('touchend', e => {
+                const diff = e.changedTouches[0].screenX - startX;
+                if (Math.abs(diff) > 45 && !session.lightboxZoomed) {
+                    navigateLightbox(diff < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+
+        // =====================================================================
+        // ADMIN DASHBOARD & HARD DISK SYNC ENGINE
+        // =====================================================================
+        window.filterAdminProjects = function (q) {
+            session.adminSearch = q.trim().toLowerCase();
+            renderAdminDashboard();
+        };
+
+        window.selectAdminProject = function (slug) {
+            session.adminSelectedSlug = slug;
+            renderAdminDashboard();
+        };
+
+        window.resetAllDemoProjects = async function () {
+            Object.values(runtimeDisk.livePhotos).forEach(list => {
+                list.forEach(item => {
+                    if (item.url && item.url.startsWith('blob:')) URL.revokeObjectURL(item.url);
+                });
+            });
+            runtimeDisk.dirHandles = {};
+            runtimeDisk.livePhotos = {};
+            runtimeDisk.rawFilesMap = {};
+
+            appData.projects = createInitialSeedProjects();
+            session.adminSelectedSlug = appData.projects[0].slug;
+            saveProjectsToLocal();
+
+            if (cloudState.enabled && cloudState.db) {
+                for (const p of appData.projects) {
+                    await setDoc(doc(cloudState.db, FIRESTORE_COLLECTION, p.slug), JSON.parse(JSON.stringify(p)));
+                }
+            }
+
+            renderAdminDashboard();
+            showToast('Data demo berhasil direset.', 'info');
+        };
+
+        function renderAdminDashboard() {
+            const listEl = document.getElementById('adminProjectList');
+            const detailEl = document.getElementById('adminProjectDetailPane');
+            document.getElementById('totalProjectsCount').textContent = appData.projects.length;
+
+            const filtered = appData.projects.filter(p =>
+                !session.adminSearch ||
+                p.slug.toLowerCase().includes(session.adminSearch) ||
+                p.coupleName.toLowerCase().includes(session.adminSearch)
+            );
+
+            listEl.innerHTML = filtered.map(p => {
+                const active = p.slug === session.adminSelectedSlug;
+                const total = (p.photosMeta || []).length;
+                const selected = (p.photosMeta || []).filter(m => m.selected).length;
+                const pct = total > 0 ? Math.min(100, Math.round((selected / p.maxQuota) * 100)) : 0;
+
+                const statusClass =
+                    p.status === 'Selesai & Siap Sync'
+                        ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+                        : p.status === 'Sedang Dipilih'
+                        ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                        : 'bg-stone-500/15 text-stone-400 border-stone-500/30';
+
+                return `
+                <div onclick="selectAdminProject('${p.slug}')" class="p-3.5 rounded-xl border transition-all cursor-pointer space-y-2 ${active ? 'bg-amber-500/10 border-amber-500 shadow-sm' : 'bg-stone-50 dark:bg-studio-800/60 border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600'}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-mono text-xs font-bold text-amber-600 dark:text-studio-gold truncate">${p.slug}</div>
+                            <div class="text-sm font-bold text-stone-900 dark:text-white truncate">${p.coupleName}</div>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 text-[10px] font-semibold rounded-full border ${statusClass}">${p.status}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
+                        <span>PIN: <strong class="font-mono text-stone-700 dark:text-stone-200">${p.pin || '-'}</strong></span>
+                        <span>Terpilih: <strong class="text-stone-900 dark:text-white">${selected}</strong> / ${p.maxQuota} (Total ${total})</span>
+                    </div>
+
+                    <div class="w-full h-1.5 rounded-full bg-stone-200 dark:bg-studio-700 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300" style="width:${pct}%"></div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const current = appData.projects.find(p => p.slug === session.adminSelectedSlug) || appData.projects[0];
+            if (!current) {
+                detailEl.innerHTML = `<div class="p-10 text-center rounded-2xl bg-white dark:bg-studio-900 border border-stone-200 dark:border-stone-800 text-sm text-stone-500">Belum ada folder klien. Klik <strong>Buat Folder Klien</strong> di atas.</div>`;
+                return;
+            }
+
+            const totalPhotos = (current.photosMeta || []).length;
+            const selectedItems = (current.photosMeta || []).filter(m => m.selected);
+            const selectedCount = selectedItems.length;
+            const notesCount = selectedItems.filter(m => m.note && m.note.trim().length > 0).length;
+            const hasDirectDir = !!runtimeDisk.dirHandles[current.slug];
+
+            detailEl.innerHTML = `
+                <!-- Project Overview & WhatsApp Client Invite Card -->
+                <div class="bg-white dark:bg-studio-900 rounded-2xl p-5 sm:p-6 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-studio-gold font-mono text-xs font-bold">${current.slug}</span>
+                                <span class="text-xs text-stone-400">PIN: <strong class="font-mono text-stone-700 dark:text-stone-200">${current.pin}</strong></span>
+                                <span class="text-xs text-stone-400">• ${current.eventDate}</span>
+                            </div>
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold mt-1">${current.coupleName}</h2>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="copyWhatsAppInvite('${current.slug}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>Salin Pesan Login WA</span>
+                            </button>
+                            <button onclick="previewAsClient('${current.slug}')" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-studio-800 hover:bg-stone-200 dark:hover:bg-studio-700 text-xs font-semibold flex items-center gap-1.5 border border-stone-200 dark:border-stone-700">
+                                <i class="fa-regular fa-eye"></i>
+                                <span>Buka Galeri Klien</span>
+                            </button>
+                            ${appData.projects.length > 1 ? `
+                            <button onclick="deleteAdminProject('${current.slug}')" title="Hapus Folder" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- KPI Stats + Quota Editor -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-studio-800/70 border border-stone-200 dark:border-stone-800">
+                            <div class="text-[11px] text-stone-500">Total Foto</div>
+                            <div class="text-xl font-bold mt-0.5">${totalPhotos}</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-studio-800/70 border border-stone-200 dark:border-stone-800">
+                            <div class="text-[11px] text-stone-500">Terpilih Edit</div>
+                            <div class="text-xl font-bold text-amber-600 dark:text-studio-gold mt-0.5">${selectedCount}</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-studio-800/70 border border-stone-200 dark:border-stone-800">
+                            <div class="text-[11px] text-stone-500">Catatan Revisi</div>
+                            <div class="text-xl font-bold text-sky-500 mt-0.5">${notesCount}</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-studio-800/70 border border-stone-200 dark:border-stone-800">
+                            <label class="block text-[11px] text-stone-500 mb-1">Kuota Maksimal</label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="editProjectQuotaInput" value="${current.maxQuota}" min="1" max="5000" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-studio-900 border border-stone-300 dark:border-stone-700 text-xs font-bold">
+                                <button onclick="updateProjectQuota('${current.slug}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-studio-gold text-[11px] font-bold">Simpan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hard Disk Local Folder & Sync Engine Card -->
+                <div class="bg-white dark:bg-studio-900 rounded-2xl p-5 sm:p-6 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-serif text-lg font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-hard-drive text-amber-500"></i>
+                                <span>Sinkronisasi Hardisk Lokal & Pasangan RAW</span>
+                            </h3>
+                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                                Folder terhubung: <strong class="text-stone-800 dark:text-stone-200 font-mono">${escapeHtml(current.localFolderLinkedName || 'Belum dihubungkan')}</strong>
+                            </p>
+                        </div>
+
+                        <!-- Import Client .JSON Backup -->
+                        <label class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-studio-800 hover:bg-stone-200 dark:hover:bg-studio-700 border border-stone-200 dark:border-stone-700 text-xs font-semibold cursor-pointer flex items-center gap-1.5 self-start sm:self-auto">
+                            <i class="fa-solid fa-file-import text-amber-500"></i>
+                            <span>Import File .JSON</span>
+                            <input type="file" accept=".json,application/json" onchange="importSelectionJsonToProject('${current.slug}', event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Step 1: Link Hard Disk Folder -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="pickLocalFolderDirect('${current.slug}')" class="p-4 rounded-xl border-2 border-dashed border-amber-500/40 hover:border-amber-500 bg-amber-500/5 hover:bg-amber-500/10 transition-all text-left flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-folder-tree text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-stone-900 dark:text-white">Hubungkan Folder Hardisk (Direct)</div>
+                                <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 leading-relaxed">
+                                    Baca foto JPG/RAW langsung dari hardisk & salin ke <code class="font-mono">01_TERPILIH_EDIT</code> (Chrome/Edge).
+                                </div>
+                            </div>
+                        </button>
+
+                        <label class="p-4 rounded-xl border-2 border-dashed border-stone-300 dark:border-stone-700 hover:border-amber-500/60 bg-stone-50 dark:bg-studio-800/50 transition-all text-left flex items-start gap-3 cursor-pointer">
+                            <div class="w-10 h-10 rounded-xl bg-stone-200 dark:bg-studio-700 text-stone-600 dark:text-stone-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-folder-open text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-stone-900 dark:text-white">Pilih Folder (Kompatibel Semua Browser)</div>
+                                <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 leading-relaxed">
+                                    Memuat daftar file JPG & pasangan RAW lalu generate script <code class="font-mono">.command</code> / <code class="font-mono">.bat</code>.
+                                </div>
+                            </div>
+                            <input type="file" webkitdirectory directory multiple onchange="handleStandardFolderInput('${current.slug}', event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Step 2: Sync Actions -->
+                    <div class="pt-3 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center gap-2.5">
+                        <button onclick="syncSelectedPhotosDirectToDisk('${current.slug}')" ${!hasDirectDir ? 'title="Hubungkan folder hardisk via tombol Direct terlebih dahulu"' : ''} class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all ${hasDirectDir ? 'bg-gradient-to-r from-amber-500 to-yellow-600 text-stone-950 shadow-lg shadow-amber-500/20' : 'bg-stone-200 dark:bg-studio-800 text-stone-400 cursor-not-allowed'}">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Sync Langsung ke 01_TERPILIH_EDIT (${selectedCount})</span>
+                        </button>
+
+                        <button onclick="downloadSyncScript('${current.slug}', 'mac')" class="px-3.5 py-2.5 rounded-xl bg-stone-900 dark:bg-studio-800 hover:bg-stone-800 dark:hover:bg-studio-700 text-white text-xs font-semibold border border-stone-700 flex items-center gap-1.5">
+                            <i class="fa-brands fa-apple"></i>
+                            <span>Script macOS (.command)</span>
+                        </button>
+
+                        <button onclick="downloadSyncScript('${current.slug}', 'win')" class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+                            <i class="fa-brands fa-windows"></i>
+                            <span>Script Windows (.bat)</span>
+                        </button>
+
+                        <button onclick="exportAdminJson('${current.slug}')" class="px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-studio-800 hover:bg-stone-200 dark:hover:bg-studio-700 text-stone-700 dark:text-stone-200 text-xs font-semibold border border-stone-200 dark:border-stone-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Export .JSON</span>
+                        </button>
+                    </div>
+
+                    <!-- Selected Photos & Notes List -->
+                    <div class="pt-2 space-y-2.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                            Daftar Foto Terpilih & Catatan Edit (${selectedCount})
+                        </h4>
+                        ${selectedCount === 0 ? `
+                            <div class="p-4 rounded-xl bg-stone-50 dark:bg-studio-800/50 text-xs text-stone-400 text-center">
+                                Belum ada foto yang dipilih untuk folder ini.
+                            </div>
+                        ` : `
+                            <div class="max-h-60 overflow-y-auto rounded-xl border border-stone-200 dark:border-stone-800 divide-y divide-stone-200 dark:divide-stone-800">
+                                ${selectedItems.map((item, idx) => `
+                                    <div class="p-3 bg-white dark:bg-studio-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+                                        <div class="flex items-center gap-2.5 font-mono">
+                                            <span class="text-stone-400">${idx + 1}.</span>
+                                            <span class="font-bold text-stone-900 dark:text-white">${item.filename}</span>
+                                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-studio-gold">+RAW (${item.baseName}.*)</span>
+                                        </div>
+                                        <div class="text-amber-600 dark:text-amber-300 italic truncate max-w-md">
+                                            ${item.note ? `<i class="fa-regular fa-comment-dots mr-1"></i>${escapeHtml(item.note)}` : '<span class="text-stone-400 not-italic">Tanpa catatan</span>'}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Create New Client Folder Modal
+        window.openCreateProjectModal = function () {
+            document.getElementById('newProjSlug').value = '';
+            document.getElementById('newProjCouple').value = '';
+            document.getElementById('newProjPin').value = '2026';
+            document.getElementById('newProjQuota').value = '100';
+            document.getElementById('createProjectModal').classList.remove('hidden');
+        };
+
+        window.closeCreateProjectModal = function () {
+            document.getElementById('createProjectModal').classList.add('hidden');
+        };
+
+        window.handleCreateNewProject = async function (event) {
+            event.preventDefault();
+            const slug = document.getElementById('newProjSlug').value.trim();
+            const coupleName = document.getElementById('newProjCouple').value.trim();
+            const eventDate = document.getElementById('newProjDate').value.trim() || '2026';
+            const pin = document.getElementById('newProjPin').value.trim() || '1234';
+            const maxQuota = Math.max(1, parseInt(document.getElementById('newProjQuota').value, 10) || 100);
+
+            if (!slug) return;
+            if (appData.projects.some(p => p.slug.toLowerCase() === slug.toLowerCase())) {
+                showToast(`Nama folder "${slug}" sudah digunakan! Gunakan nama unik lain.`, 'error');
+                return;
+            }
+
+            // Seed 4 sample placeholder photos until photographer links hard disk folder
+            const starterPhotos = [1, 2, 3, 4].map(n => {
+                const fn = `FOTO_${String(n).padStart(3, '0')}.JPG`;
+                return { filename: fn, baseName: `FOTO_${String(n).padStart(3, '0')}`, selected: false, note: '' };
+            });
+
+            const newProj = {
+                slug,
+                coupleName,
+                eventDate,
+                pin,
+                maxQuota,
+                status: 'Menunggu Pilihan',
+                localFolderLinkedName: 'Belum dihubungkan (Klik Hubungkan Folder)',
+                updatedAt: Date.now(),
+                photosMeta: starterPhotos
+            };
+
+            await persistProject(newProj);
+            session.adminSelectedSlug = slug;
+            closeCreateProjectModal();
+            renderAdminDashboard();
+            showToast(`Folder klien "${slug}" berhasil dibuat!`, 'success');
+        };
+
+        window.updateProjectQuota = async function (slug) {
+            const proj = appData.projects.find(p => p.slug === slug);
+            const input = document.getElementById('editProjectQuotaInput');
+            if (!proj || !input) return;
+
+            const val = Math.max(1, parseInt(input.value, 10) || 1);
+            proj.maxQuota = val;
+            await persistProject(proj);
+            renderAdminDashboard();
+            showToast(`Kuota folder "${slug}" diperbarui menjadi ${val} foto.`, 'success');
+        };
+
+        window.deleteAdminProject = async function (slug) {
+            await removeProjectBySlug(slug);
+            renderAdminDashboard();
+            showToast(`Folder "${slug}" dihapus.`, 'info');
+        };
+
+        window.previewAsClient = function (slug) {
+            enterClientGallery(slug);
+        };
+
+        window.copyWhatsAppInvite = function (slug) {
+            const proj = appData.projects.find(p => p.slug === slug);
+            if (!proj) return;
+
+            const msg =
+`Halo *${proj.coupleName}* ✨
+Foto preview dokumentasi acara Anda sudah siap disortir!
+
+🔐 *Akses Galeri Klien:*
+• Nama Folder: \`${proj.slug}\`
+• PIN Akses: \`${proj.pin}\`
+• Kuota Edit: Maksimal *${proj.maxQuota} foto*
+
+📌 *Panduan Singkat:*
+1. Buka link galeri yang dikirimkan fotografer.
+2. Masukkan *Nama Folder* & *PIN Akses* di atas.
+3. Klik ikon ❤️ pada foto yang ingin diedit, tambahkan catatan revisi bila perlu.
+4. Klik *Kirim / Finalisasi Pilihan* jika sudah selesai.
+
+Terima kasih! — *HEYBEE PROJECT*`;
+
+            copyTextToClipboard(msg);
+            showToast(`Pesan undangan login WA untuk folder "${slug}" berhasil disalin!`, 'success');
+        };
+
+        // =====================================================================
+        // HARD DISK FOLDER INDEXING (JPG + RAW PAIR MATCHING) & SYNC
+        // =====================================================================
+        async function indexFilesForProject(slug, folderLabel, fileEntries) {
+            // fileEntries: Array<{ name: string, getFile: () => Promise<File>, fileHandle?: FileSystemFileHandle }>
+            const jpgEntries = [];
+            const rawMap = new Map(); // baseNameLower -> Array<{ name, getFile, fileHandle }>
+
+            for (const entry of fileEntries) {
+                const lower = entry.name.toLowerCase();
+                const dotIdx = entry.name.lastIndexOf('.');
+                if (dotIdx <= 0) continue;
+
+                const baseName = entry.name.slice(0, dotIdx);
+                const ext = entry.name.slice(dotIdx).toUpperCase();
+                const baseLower = baseName.toLowerCase();
+
+                if (['.JPG', '.JPEG', '.WEBP', '.PNG'].includes(ext)) {
+                    jpgEntries.push({
+                        filename: entry.name,
+                        baseName,
+                        getFile: entry.getFile,
+                        fileHandle: entry.fileHandle || null
+                    });
+                } else if (RAW_EXTENSIONS.includes(ext)) {
+                    if (!rawMap.has(baseLower)) rawMap.set(baseLower, []);
+                    rawMap.get(baseLower).push({
+                        name: entry.name,
+                        getFile: entry.getFile,
+                        fileHandle: entry.fileHandle || null
+                    });
+                }
+            }
+
+            jpgEntries.sort((a, b) => a.filename.localeCompare(b.filename, undefined, { numeric: true }));
+
+            // Revoke previous live URLs for this project
+            if (runtimeDisk.livePhotos[slug]) {
+                runtimeDisk.livePhotos[slug].forEach(item => {
+                    if (item.url && item.url.startsWith('blob:')) URL.revokeObjectURL(item.url);
+                });
+            }
+
+            const hydratedLive = [];
+            for (const item of jpgEntries) {
+                const fileObj = await item.getFile();
+                const objUrl = URL.createObjectURL(fileObj);
+                hydratedLive.push({
+                    filename: item.filename,
+                    baseName: item.baseName,
+                    url: objUrl,
+                    fileHandle: item.fileHandle
+                });
+            }
+
+            runtimeDisk.livePhotos[slug] = hydratedLive;
+            runtimeDisk.rawFilesMap[slug] = rawMap;
+
+            const proj = appData.projects.find(p => p.slug === slug);
+            if (proj) {
+                const prevMeta = new Map((proj.photosMeta || []).map(m => [m.filename, m]));
+                proj.photosMeta = hydratedLive.map(h => {
+                    const old = prevMeta.get(h.filename);
+                    return {
+                        filename: h.filename,
+                        baseName: h.baseName,
+                        selected: old ? !!old.selected : false,
+                        note: old ? (old.note || '') : ''
+                    };
+                });
+                proj.localFolderLinkedName = `${folderLabel} (${hydratedLive.length} foto JPG)`;
+                await persistProject(proj);
+            }
+
+            renderAdminDashboard();
+            showToast(`Folder "${folderLabel}" terhubung: ${hydratedLive.length} foto dimuat.`, 'success');
+        }
+
+        window.pickLocalFolderDirect = async function (slug) {
+            if (!window.showDirectoryPicker) {
+                showToast('Browser Anda belum mendukung akses folder langsung. Gunakan tombol "Pilih Folder" di sebelahnya.', 'warning');
+                return;
+            }
+
+            try {
+                const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                runtimeDisk.dirHandles[slug] = dirHandle;
+
+                const entries = [];
+                for await (const [name, handle] of dirHandle.entries()) {
+                    if (handle.kind === 'file') {
+                        entries.push({
+                            name,
+                            getFile: () => handle.getFile(),
+                            fileHandle: handle
+                        });
+                    }
+                }
+
+                await indexFilesForProject(slug, dirHandle.name, entries);
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    showToast(`Gagal membuka folder: ${err.message}`, 'error');
+                }
+            }
+        };
+
+        window.handleStandardFolderInput = async function (slug, event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const folderName = files[0].webkitRelativePath
+                ? files[0].webkitRelativePath.split('/')[0]
+                : 'Folder Lokal';
+
+            const entries = files.map(f => ({
+                name: f.name,
+                getFile: async () => f,
+                fileHandle: null
+            }));
+
+            await indexFilesForProject(slug, folderName, entries);
+            event.target.value = '';
+        };
+
+        window.syncSelectedPhotosDirectToDisk = async function (slug) {
+            const dirHandle = runtimeDisk.dirHandles[slug];
+            const proj = appData.projects.find(p => p.slug === slug);
+            if (!dirHandle || !proj) {
+                showToast('Hubungkan folder hardisk via tombol Direct terlebih dahulu.', 'warning');
+                return;
+            }
+
+            const selectedMeta = (proj.photosMeta || []).filter(m => m.selected);
+            if (selectedMeta.length === 0) {
+                showToast('Belum ada foto terpilih untuk disinkronkan.', 'warning');
+                return;
+            }
+
+            try {
+                const targetDir = await dirHandle.getDirectoryHandle('01_TERPILIH_EDIT', { create: true });
+                const liveList = runtimeDisk.livePhotos[slug] || [];
+                const liveMap = new Map(liveList.map(l => [l.filename, l]));
+                const rawMap = runtimeDisk.rawFilesMap[slug] || new Map();
+
+                let copiedCount = 0;
+
+                for (const item of selectedMeta) {
+                    // Copy JPG if available
+                    const liveJpg = liveMap.get(item.filename);
+                    if (liveJpg && liveJpg.fileHandle) {
+                        const srcFile = await liveJpg.fileHandle.getFile();
+                        const destHandle = await targetDir.getFileHandle(liveJpg.filename, { create: true });
+                        const writable = await destHandle.createWritable();
+                        await writable.write(await srcFile.arrayBuffer());
+                        await writable.close();
+                        copiedCount++;
+                    }
+
+                    // Copy matching RAW files (.ARW, .CR3, .NEF, .RAF, .DNG, etc.)
+                    const baseLower = (item.baseName || item.filename.replace(/\.[^/.]+$/, '')).toLowerCase();
+                    const rawPairs = rawMap.get(baseLower) || [];
+                    for (const rawItem of rawPairs) {
+                        if (rawItem.fileHandle) {
+                            const rawFile = await rawItem.fileHandle.getFile();
+                            const rawDest = await targetDir.getFileHandle(rawItem.name, { create: true });
+                            const rawWritable = await rawDest.createWritable();
+                            await rawWritable.write(await rawFile.arrayBuffer());
+                            await rawWritable.close();
+                            copiedCount++;
+                        }
+                    }
+                }
+
+                showToast(`Selesai! ${copiedCount} file (JPG & RAW) disalin ke folder "01_TERPILIH_EDIT".`, 'success');
+            } catch (err) {
+                showToast(`Gagal menyalin file ke hardisk: ${err.message}`, 'error');
+            }
+        };
+
+        window.downloadSyncScript = function (slug, osType) {
+            const proj = appData.projects.find(p => p.slug === slug);
+            if (!proj) return;
+
+            const selected = (proj.photosMeta || []).filter(m => m.selected);
+            const names = selected.map(m => m.filename);
+            const bases = selected.map(m => m.baseName || m.filename.replace(/\.[^/.]+$/, ''));
+
+            if (osType === 'mac') {
+                const listLines = names.map(n => `"${n.replace(/"/g, '\\"')}"`).join('\n');
+                const baseLines = bases.map(b => `"${b.replace(/"/g, '\\"')}"`).join('\n');
+                const script =
+`#!/bin/bash
+# HEYBEE PROJECT Auto-Sync Script (macOS) - Folder: ${proj.slug}
+cd "$(dirname "$0")" || exit 1
+DEST="01_TERPILIH_EDIT"
+mkdir -p "$DEST"
+
+SELECTED_JPG=(
+${listLines}
+)
+
+SELECTED_BASES=(
+${baseLines}
+)
+
+COUNT=0
+for fname in "\${SELECTED_JPG[@]}"; do
+  if [ -f "$fname" ]; then
+    cp -n "$fname" "$DEST/"
+    COUNT=$((COUNT+1))
+  fi
+done
+
+RAW_EXTS=("ARW" "arw" "CR3" "cr3" "CR2" "cr2" "NEF" "nef" "RAF" "raf" "DNG" "dng")
+for base in "\${SELECTED_BASES[@]}"; do
+  for ext in "\${RAW_EXTS[@]}"; do
+    if [ -f "\${base}.\${ext}" ]; then
+      cp -n "\${base}.\${ext}" "$DEST/"
+      COUNT=$((COUNT+1))
+    fi
+  done
+done
+
+echo "Selesai! $COUNT file disalin ke ./$DEST"
+read -n 1 -s -r -p "Tekan tombol apa saja untuk keluar..."
+`;
+                triggerDownload(`Sync_${proj.slug}_macOS.command`, script, 'text/x-shellscript;charset=utf-8');
+                showToast(`Script Sync_${proj.slug}_macOS.command diunduh!`, 'success');
+            } else {
+                const winList = names.map(n => `  "${n.replace(/"/g, '')}"`).join('\r\n');
+                const winBases = bases.map(b => `  "${b.replace(/"/g, '')}"`).join('\r\n');
+                const bat =
+`@echo off
+REM HEYBEE PROJECT Auto-Sync Script (Windows) - Folder: ${proj.slug}
+cd /d "%~dp0"
+set "DEST=01_TERPILIH_EDIT"
+if not exist "%DEST%" mkdir "%DEST%"
+
+set /a CNT=0
+for %%F in (
+${winList}
+) do (
+  if exist "%%~F" (
+    copy /Y "%%~F" "%DEST%\\" >nul
+    set /a CNT+=1
+  )
+)
+
+for %%B in (
+${winBases}
+) do (
+  for %%E in (ARW CR3 CR2 NEF RAF DNG) do (
+    if exist "%%~B.%%E" (
+      copy /Y "%%~B.%%E" "%DEST%\\" >nul
+      set /a CNT+=1
+    )
+  )
+)
+
+echo Selesai! Sebanyak %CNT% file disalin ke folder %DEST%.
+pause
+`;
+                triggerDownload(`Sync_${proj.slug}_Windows.bat`, bat, 'application/bat;charset=utf-8');
+                showToast(`Script Sync_${proj.slug}_Windows.bat diunduh!`, 'success');
+            }
+        };
+
+        window.exportAdminJson = function (slug) {
+            const proj = appData.projects.find(p => p.slug === slug);
+            if (!proj) return;
+            triggerDownload(`${proj.slug}_BACKUP_PILIHAN.json`, JSON.stringify(proj, null, 2), 'application/json');
+            showToast(`File backup ${proj.slug}_BACKUP_PILIHAN.json diunduh.`, 'success');
+        };
+
+        window.importSelectionJsonToProject = function (slug, event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const proj = appData.projects.find(p => p.slug === slug);
+                    if (!proj) return;
+
+                    const incomingList = Array.isArray(parsed.selections)
+                        ? parsed.selections
+                        : Array.isArray(parsed.photosMeta)
+                        ? parsed.photosMeta
+                        : [];
+
+                    if (incomingList.length === 0) {
+                        showToast('Format JSON tidak memuat daftar foto terpilih.', 'error');
+                        return;
+                    }
+
+                    const incMap = new Map(incomingList.map(item => [item.filename, item]));
+
+                    // Ensure every imported filename exists in proj.photosMeta
+                    for (const inc of incomingList) {
+                        if (!proj.photosMeta.some(m => m.filename === inc.filename)) {
+                            proj.photosMeta.push({
+                                filename: inc.filename,
+                                baseName: inc.baseName || inc.filename.replace(/\.[^/.]+$/, ''),
+                                selected: !!inc.selected,
+                                note: inc.note || ''
+                            });
+                        }
+                    }
+
+                    proj.photosMeta.forEach(m => {
+                        if (incMap.has(m.filename)) {
+                            const src = incMap.get(m.filename);
+                            m.selected = !!src.selected;
+                            if (typeof src.note === 'string') m.note = src.note;
+                        }
+                    });
+
+                    proj.status = 'Selesai & Siap Sync';
+                    await persistProject(proj);
+                    renderAdminDashboard();
+                    showToast(`Data pilihan dari ${file.name} berhasil diimpor ke folder "${slug}"!`, 'success');
+                } catch (err) {
+                    showToast(`Gagal membaca JSON: ${err.message}`, 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        // =====================================================================
+        // SHARED UTILITIES (REPORT, DOWNLOAD, CLIPBOARD, THEME, TOAST)
+        // =====================================================================
+        function buildPlainTextReport(project) {
+            const selected = (project.photosMeta || []).filter(m => m.selected);
+            let txt = `DAFTAR FOTO TERPILIH EDIT - ${project.coupleName.toUpperCase()}\n`;
+            txt += `Folder: ${project.slug} | Tanggal: ${project.eventDate}\n`;
+            txt += `Total Terpilih: ${selected.length} / ${project.maxQuota} Foto\n`;
+            txt += `==================================================\n\n`;
+            selected.forEach((item, idx) => {
+                txt += `${idx + 1}. ${item.filename}`;
+                if (item.note && item.note.trim()) {
+                    txt += `  --> Catatan: ${item.note.trim()}`;
+                }
+                txt += `\n`;
+            });
+            return txt;
+        }
+
+        function triggerDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        window.toggleTheme = function () {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            document.querySelectorAll('.theme-icon').forEach(ic => {
+                ic.className = isDark
+                    ? 'theme-icon fa-solid fa-sun text-amber-400'
+                    : 'theme-icon fa-solid fa-moon text-stone-700';
+            });
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const palette = {
+                success: { bg: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100', icon: 'fa-circle-check text-emerald-400' },
+                warning: { bg: 'bg-amber-950/95 border-amber-500/50 text-amber-100', icon: 'fa-triangle-exclamation text-amber-400' },
+                error:   { bg: 'bg-rose-950/95 border-rose-500/50 text-rose-100', icon: 'fa-circle-xmark text-rose-400' },
+                info:    { bg: 'bg-stone-900/95 border-stone-700 text-stone-100', icon: 'fa-circle-info text-amber-400' }
+            };
+            const st = palette[type] || palette.info;
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md shadow-2xl text-xs sm:text-sm transition-all duration-300 ${st.bg}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${st.icon} mt-0.5 shrink-0"></i>
+                <div class="flex-1 leading-snug">${escapeHtml(message)}</div>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 280);
+            }, 3400);
+        }
+    </script>
+</body>
+</html>
